@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101522">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>DARK GYM — Personal</title>
+<style>
+:root{color-scheme:dark;--bg:#101522;--panel:#1f283a;--green:#42d392;--muted:#b4becf;--btn:#2a3a4d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:22px 18px 12px;max-width:760px;margin:auto}h1{font-size:27px;margin:0;letter-spacing:1px}h1 span{color:var(--green)}.tag{color:var(--muted);font-size:12px;font-weight:700;letter-spacing:1px;margin-top:3px}
+nav{display:flex;gap:8px;overflow:auto;padding:8px 16px 14px;max-width:760px;margin:auto;scrollbar-width:none}nav button{white-space:nowrap;border:1px solid #34445a;background:var(--btn);color:#fff;border-radius:12px;padding:11px 15px;font-weight:700}nav button.active{color:var(--green);border-color:var(--green)}
+main{max-width:760px;margin:auto;padding:0 16px 35px}.heading{font-size:24px;margin:10px 0}.muted{color:var(--muted)}.card{background:var(--panel);border-radius:16px;padding:16px;margin:12px 0;line-height:1.55;white-space:pre-line}.card h3{margin:0 0 7px;color:var(--green);font-size:17px}.btn{border:0;border-radius:12px;background:var(--btn);color:white;padding:13px 16px;font-weight:700;font-size:15px;width:100%;margin:7px 0}.btn.primary{background:var(--green);color:#102018}textarea,input{width:100%;border:1px solid #40506a;background:#151e2e;color:#fff;border-radius:12px;padding:13px;font:inherit}textarea{min-height:110px;resize:vertical}.photo{width:100%;max-height:300px;object-fit:contain;border-radius:12px;margin-top:10px;background:#151e2e}.small{font-size:13px;color:var(--muted);line-height:1.5}.hide{display:none!important}
+</style>
+</head>
+<body>
+<header><h1>DARK <span>GYM</span></h1><div class="tag">ТВОЯ ФОРМА. ТВОИ ПРАВИЛА. · PERSONAL</div></header>
+<nav id="nav">
+<button data-tab="today" class="active">Сегодня</button><button data-tab="plan">План</button><button data-tab="food">Питание</button><button data-tab="progress">Прогресс</button><button data-tab="photo">Фото еды</button>
+</nav>
+<main id="app"></main>
+<script>
+const app=document.getElementById('app');
+let tab='today';
+const get=(k,d='')=>localStorage.getItem(k)??d;
+const set=(k,v)=>localStorage.setItem(k,v);
+function card(title,body){return `<section class="card"><h3>${title}</h3>${body}</section>`}
+function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+ const date=new Intl.DateTimeFormat('ru-RU',{weekday:'long',day:'numeric',month:'long'}).format(new Date());
+ const done=get('done_'+new Date().toDateString())==='1';
+ if(tab==='today') app.innerHTML=`<h2 class="heading">Привет! 👋</h2><div class="muted">${date}</div>
+ ${card('ТВОИ ДАННЫЕ','Возраст: 16 лет · Рост: 180 см<br>Последний указанный вес: 95 кг<br>Цель: мышцы, сила и хорошая физическая форма')}
+ ${card('СЕГОДНЯШНИЙ ФОКУС','Две тренировки в неделю с днями отдыха между ними. Если сегодня день отдыха — восстановись, прогуляйся и выспись.')}
+ <button class="btn primary" id="done">${done?'✓ Тренировка отмечена':'Отметить тренировку выполненной'}</button>
+ ${card('ВАЖНО','Возвращайся после перерыва постепенно. Начинай с лёгких весов, учи технику и попроси тренера проконтролировать упражнения. Не работай через боль и не гонись за максимальными весами.')}`;
+ if(tab==='plan') app.innerHTML=`<h2 class="heading">ПЛАН ТРЕНИРОВОК</h2>
+ ${card('ТРЕНИРОВКА A','Разминка 8 минут<br>• Жим от груди в тренажёре — 2×10–12<br>• Тяга верхнего блока — 2×10–12<br>• Жим ногами — 2×10–12<br>• Жим гантелей сидя — 2×10<br>• Сгибание рук на бицепс — 2×12<br>• Планка — 2×20 секунд')}
+ ${card('ТРЕНИРОВКА B','Разминка 8 минут<br>• Жим гантелей лёжа — 2×10<br>• Горизонтальная тяга — 2×10–12<br>• Приседание без веса / с лёгким весом — 2×10<br>• Сгибание ног — 2×12<br>• Разгибание рук на блоке — 2×12<br>• Dead bug — 2×8 на сторону')}
+ ${card('РАСПИСАНИЕ','Например: понедельник — A, четверг или пятница — B. Оставляй дни на восстановление. Первые 2 недели делай всё легко, с запасом сил. Отдых между подходами 60–120 секунд.')}
+ ${card('ПРАВИЛА','Техника важнее веса. Не выполняй упражнения до отказа. Если чувствуешь боль, остановись. Попроси тренера подобрать нагрузку и проверить технику.')}`;
+ if(tab==='food') app.innerHTML=`<h2 class="heading">ПИТАНИЕ И ВОССТАНОВЛЕНИЕ</h2>
+ ${card('ПРИНЦИП','В 16 лет организм ещё растёт. Не используй жёсткие диеты, голодание, жиросжигатели или спортивные препараты. Ешь регулярно и достаточно.')}
+ ${card('ЧТО ДОБАВЛЯТЬ В РАЦИОН','Белок: яйца, курица, рыба, фасоль, творог или йогурт.<br>Энергия: овсянка, рис, гречка, картофель, хлеб.<br>Овощи и фрукты — каждый день.<br>Полезные жиры: орехи, семена, растительные масла.')}
+ ${card('ПРИМЕР ДНЯ','Завтрак: овсянка, яйца и фрукт.<br>Обед: курица/фасоль, рис и овощи.<br>Перекус: йогурт или творог с фруктом.<br>Ужин: рыба/яйца, картофель и салат.<br>Порции подбирай по аппетиту и активности.')}
+ ${card('ВОССТАНОВЛЕНИЕ','Старайся спать 8–10 часов, пить воду в течение дня и иметь спокойные дни между тренировками.')}`;
+ if(tab==='progress') app.innerHTML=`<h2 class="heading">ТВОЙ ПРОГРЕСС</h2>
+ ${card('ОТСЛЕЖИВАЙ НЕ ТОЛЬКО ВЕС','Записывай рабочие веса, повторения, самочувствие, качество сна и регулярность тренировок. Важны сила, техника и хорошее самочувствие.')}
+ <textarea id="note" placeholder="Например: жим от груди — 15 кг, 2×10. Самочувствие хорошее."></textarea><button class="btn primary" id="save">Сохранить запись</button>
+ ${card('ИСТОРИЯ ЗАПИСЕЙ',safe(get('log','Пока записей нет. После тренировки добавь первую заметку.')).replace(/\n/g,'<br>'))}
+ ${card('ТВОЯ ЦЕЛЬ','Становиться сильнее постепенно, сохранять хорошее самочувствие и получать удовольствие от занятий. Не сравнивай себя с отредактированными фотографиями.')}`;
+ if(tab==='photo') app.innerHTML=`<h2 class="heading">ФОТО ЕДЫ</h2>${card('КАК ЭТО РАБОТАЕТ','Выбери или сфотографируй блюдо. Здесь можно сохранить фото и описание порции. Автоматическое распознавание и подсчёт калорий пока не подключены — приложение не будет придумывать цифры.')}
+ <input id="foodphoto" type="file" accept="image/*" capture="environment"><img id="preview" class="photo ${get('foodimage')?'':'hide'}" src="${get('foodimage')}" alt="Фото еды">
+ <textarea id="fooddesc" placeholder="Что на тарелке и примерно какая порция?">${safe(get('fooddesc'))}</textarea><button class="btn primary" id="foodsave">Сохранить фото и описание</button><p class="small">Оценка по фотографии может быть неточной: размер порции и состав блюда важны.</p>`;
+ document.getElementById('done')?.addEventListener('click',()=>{set('done_'+new Date().toDateString(),done?'0':'1');render()});
+ document.getElementById('save')?.addEventListener('click',()=>{let n=document.getElementById('note').value.trim();if(!n)return;set('log',new Date().toLocaleString('ru-RU')+'\n'+n+'\n\n'+get('log'));render()});
+ document.getElementById('foodphoto')?.addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{set('foodimage',r.result);const im=document.getElementById('preview');im.src=r.result;im.classList.remove('hide')};r.readAsDataURL(f)});
+ document.getElementById('foodsave')?.addEventListener('click',()=>{set('fooddesc',document.getElementById('fooddesc').value);alert('Описание сохранено на этом устройстве.');});
+}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.tab;render()}));
+render();
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
+</script>
+</body></html>
